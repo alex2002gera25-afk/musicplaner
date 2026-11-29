@@ -8625,8 +8625,9 @@ const curSt = () => { const b = $('f_st') && $('f_st').querySelector('.on'); ret
 function pickSt(v){ $('f_st').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('paidRow').hidden = v === 'miss'; pkgInfo(); }
 function pkgInfo(){
   const el = $('pkgInfo'); if (!el) return;
-  const st = curSt(), sid = swOn('f_grp') ? '' : $('f_sid').value, had = !!el.dataset.pkg, X = T.un, n = curN();
-  const pks = sid ? state.packages.filter(p => p.sid === sid && !pkgExpired(p)) : [];
+  const st = curSt(), sid = swOn('f_grp') ? '' : $('f_sid').value, pkgId = el.dataset.pkg || '', had = !!pkgId, X = T.un, n = curN();
+  /* Preview only packages that still have a balance. Keep the lesson's own package while editing it. */
+  const pks = sid ? state.packages.filter(p => p.sid === sid && (p.id === pkgId || (!pkgExpired(p) && pkgLeft(p) > 0))) : [];
   const left = pks.reduce((a, p) => a + pkgLeft(p), 0) + (had ? n : 0), tot = pks.reduce((a, p) => a + (+p.n || 0), 0);
   const can = st !== 'miss' && !!sid && left > 0, on = can && swOn('f_pkg'), short = on && left < n;
   /* the row is always there for one student: the user sees the option even when there is no package */
@@ -8688,7 +8689,7 @@ function lessonForm(id, preset = {}){
         <div class="two"><div class="field"><label for="f_dur">${esc(T.fDur)}</label><input type="number" inputmode="numeric" min="0" id="f_dur" value="${esc(L0.dur)}"></div>
           <div class="field"><span class="lb">${esc(T.un.title)}</span><div class="stepper" id="f_n" data-v="${units(L0)}"><button type="button" data-act="stepN" data-v="-1" aria-label="−">−</button><b id="f_nv">${units(L0)}</b><button type="button" data-act="stepN" data-v="1" aria-label="+">+</button></div></div></div>
         <div class="hintline" id="unHint" style="margin:-2px 8px 8px;text-align:left" hidden></div>
-        <div class="field toggle pkrow" id="pkgInfo" hidden${ex && ex.pkg ? ' data-pkg="1"' : ''}><span><span id="pkgTxt"></span><small id="pkgSub"></small></span><button type="button" class="sw${ex && ex.noPkg ? '' : ' on'}" id="f_pkg" data-act="swPkg" aria-label="🎟"></button></div>
+        <div class="field toggle pkrow" id="pkgInfo" hidden${ex && ex.pkg ? ` data-pkg="${esc(ex.pkg)}"` : ''}><span><span id="pkgTxt"></span><small id="pkgSub"></small></span><button type="button" class="sw${ex && ex.noPkg ? '' : ' on'}" id="f_pkg" data-act="swPkg" aria-label="🎟"></button></div>
         <div class="field" id="priceRow"><label for="f_price" id="priceLab">${esc(T.fPrice(cur))}</label><input type="number" inputmode="numeric" min="0" id="f_price" value="${esc(L0.price)}"></div>
         <div class="two"><div class="field"><label for="f_rent">${esc(T.fRent(cur))}</label><input type="number" inputmode="numeric" min="0" id="f_rent" value="${esc(L0.rent)}"></div>
           <div class="field toggle"><span>💻 ${esc(T.fOnline)}</span><button type="button" class="sw${L0.online ? ' on' : ''}" id="f_online" data-act="swOnline" aria-label="${esc(T.fOnline)}"></button></div></div>
@@ -10132,8 +10133,11 @@ function applyOps(ops){
 
 /* ================= What's new (shown once after each update) =================
    Every release: bump APP_VER and add an entry on top of CHANGES (ru + en; es/it/fr fall back to en). */
-const APP_VER = 59;
+const APP_VER = 60;
 const CHANGES = [
+  { v: 60, name: '8.5.8', date: '2026-11-29', fix: true,
+    ru: { add: [], better: ['🎟 Форма занятия считает остаток только по абонементам, в которых ещё есть занятия'], removed: [] },
+    en: { add: [], better: ['🎟 Lesson booking now counts only packages that still have lessons available'], removed: [] } },
   { v: 59, name: '8.5.7', date: '2026-11-15', fix: true,
     ru: { add: [], better: ['👤 Карточка ученика сразу обновляет историю и счётчики после сохранения урока', '🎟 Уроки списываются строго по очереди абонементов — старый остаток не пропускается', '🛟 При повреждённой облачной копии без локального резерва приложение остановит запись, сохранив исходные данные', '🔒 Неизвестный сервер ссылки записи требует подтверждения; резервная копия не заменит настроенный сервер без подтверждения'], removed: [] },
     en: { add: [], better: ['👤 A student card now refreshes lesson history and counts after saving a lesson', '🎟 Lessons use package balances in purchase order; an older remaining balance is not skipped', '🛟 If cloud data is damaged and no local backup exists, writes stop so the original data stays intact', '🔒 Unknown booking servers require confirmation; a backup cannot silently replace the configured server'], removed: [] } },
