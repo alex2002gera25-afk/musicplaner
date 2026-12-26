@@ -151,21 +151,6 @@ footer a{color:var(--hint)}
 .rv.in{opacity:1;transform:none}
 @media (max-width:860px){.hero,.split,.pain{grid-template-columns:1fr}.hero{padding-top:6px;gap:44px}.grid,.prices{grid-template-columns:1fr}.phone.b{display:none}.price.hl{order:-1}.split .duo{order:-1}.sticky{display:flex}.ref{grid-template-columns:1fr;text-align:center}.ref .big{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.msg{opacity:1;transform:none}}
-/* Access to the planner and separate announcements channel */
-.st-links{display:flex;align-items:center;gap:6px 21px;flex-wrap:wrap;font-size:15px;font-weight:600;margin:9px 0 -7px}
-.st-links a,.st-news a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.st-links a:hover,.st-news a:hover{text-decoration-thickness:2px}
-#install{scroll-margin-top:16px;padding:22px 0}
-#install .st-access{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:var(--card)}
-#install .st-access>div{padding:clamp(23px,3.8vw,42px);display:flex;align-items:flex-start;flex-direction:column}
-#install h2{font-size:clamp(26px,3.1vw,36px);margin:0 0 14px}
-#install p{color:var(--hint);line-height:1.55;margin:0 0 22px;max-width:45ch}
-#install .btn{margin-top:auto;max-width:100%;text-align:center;white-space:normal}
-#install .st-news{background:radial-gradient(ellipse at 108% 110%,#885384,transparent 70%),linear-gradient(130deg,#302652,#232640);color:#fff}
-#install .st-news p{color:#f3efff}
-#install .st-news .btn{background:#faf6ff;color:#302652;text-decoration:none}
-@media(max-width:740px){#install .st-access{grid-template-columns:1fr}#install .btn{width:100%}}
-@media(prefers-color-scheme:dark){#install .st-access>div:first-child .btn{background:#942444;color:white}}
 </style>
 </head>
 <body>
@@ -184,7 +169,6 @@ footer a{color:var(--hint)}
         <p class="lead">Расписание, абонементы, оплаты, налог и чеки — в одном месте. Скажи боту голосом «урок с Машей в среду в 15:00» — и всё записано. Без таблиц и тетрадок.</p>
         <div class="cta"><a class="btn" href="https://t.me/musicplaner_bot?start=src_site">Попробовать бесплатно →</a><a class="btn ghost" href="#price">Цены</a></div>
         <div class="note">3 дня бесплатно · без карты · ничего не нужно устанавливать</div>
-        <div class="st-links"><a href="https://t.me/+GqMUo9Rx2R8wZTNi" rel="noopener noreferrer">Новости Студиума ↗</a><a href="#install">Установка ↓</a></div>
         <div class="skybar" aria-label="Живое небо: попробуй"><span id="skyNow">🌗 Небо как у тебя за окном:</span>
           <button data-ph="dawn">🌄</button><button data-ph="day">☀️</button><button data-ph="sunset">🌇</button><button data-ph="night">🌙</button>
           <button data-se="winter">❄️</button><button data-se="spring">🌸</button><button data-se="summer">🌿</button><button data-se="autumn">🍂</button></div>
@@ -314,21 +298,6 @@ footer a{color:var(--hint)}
   <div class="ref rv"><div class="big">🤝</div><div><b>Приведи коллегу — получите оба</b><br>Коллеге — 7 дней «Макс» бесплатно сразу, тебе — месяц в подарок, когда он оформит подписку.</div><a class="btn" href="https://t.me/musicplaner_bot?start=src_site">Взять ссылку</a></div>
 </div></section>
 
-<section id="install" aria-labelledby="st-install-heading"><div class="w">
-  <div class="st-access">
-    <div>
-      <h2 id="st-install-heading">Как открыть Студиум</h2>
-      <p>Планер уже работает в Telegram. Открой бота и нажми кнопку планера в меню чата. Ссылки для скачивания отдельных приложений появятся здесь после выпуска.</p>
-      <a class="btn" href="https://t.me/musicplaner_bot?start=src_site">Открыть планер →</a>
-    </div>
-    <div class="st-news">
-      <h2>Новости Студиума</h2>
-      <p>Как записать ученика голосом или проверить остаток абонемента? В канале делимся короткими инструкциями, рассказываем об обновлениях и анонсируем новые версии.</p>
-      <a href="https://t.me/+GqMUo9Rx2R8wZTNi" rel="noopener noreferrer" class="btn">Перейти в канал ↗</a>
-    </div>
-  </div>
-</div></section>
-
 <section><div class="w">
   <h2 class="rv">Вопросы</h2>
   <details><summary>Нужно что-то устанавливать?</summary><p>Нет. Студиум открывается прямо в Telegram — кнопкой в чате с ботом. Работает на iPhone, Android, компьютере и в веб-версии Telegram. Можно добавить иконку на главный экран телефона.</p></details>
@@ -348,7 +317,7 @@ footer a{color:var(--hint)}
   </div>
   <footer>
     <span>© 2026 Студиум · сделано с любовью к своему делу</span>
-    <span><a href="https://t.me/+GqMUo9Rx2R8wZTNi" rel="noopener noreferrer">Telegram-канал</a> · <a href="privacy.html">Документы и политика</a> · <a href="https://t.me/musicplaner_bot?start=src_site">@musicplaner_bot</a></span>
+    <span><a href="privacy.html">Документы и политика</a> · <a href="https://t.me/musicplaner_bot?start=src_site">@musicplaner_bot</a></span>
   </footer>
 </div>
 
