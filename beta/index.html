@@ -4343,7 +4343,10 @@ body{min-height:100vh;min-height:100dvh}
 @media(min-width:900px) and (max-width:1099.98px){
  :root{--sd-rail:76px}
  #sdRail{padding:10px 8px}
+ #sdRail #tabs button,#sdRail .sd-nav,#sdRail .sd-logo{justify-content:center;padding-inline:0}
+ #sdRail #tabs .tl,#sdRail .sd-nav span,#sdRail .sd-logo strong,#sdRail .fab .fl{display:none}
  #sdRail .sd-logo svg{width:34px;height:34px}
+ #sdRail .fab{padding-inline:0;max-width:100%;width:100%}
  #sdRail .fab svg{width:22px;height:22px}
  #sdRail #tabs button svg,#sdRail .sd-nav svg{width:22px;height:22px}
 }
@@ -4358,6 +4361,7 @@ body{min-height:100vh;min-height:100dvh}
  #sdRail .sd-logo{font-size:22px;gap:8px;margin-right:2px}#sdRail .sd-logo svg{width:32px;height:32px}
  #sdRail .sd-bottom{order:3;gap:6px;margin-left:auto}
  #sdRail .sd-nav{padding:0;width:40px;height:40px;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:13px;color:var(--sd-pop)}
+ #sdRail .sd-nav span{display:none}
  #sdRail #tabs{gap:1px;width:auto;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(8px,var(--sab));border-radius:20px;border:1px solid var(--line);box-shadow:0 6px 27px #2015191c;padding:5px;max-width:780px;margin:0 auto}
  #sdRail #tabs button{min-height:48px;display:flex;justify-content:center;font-size:10px;padding:4px 0;gap:2px;min-width:57px;border-radius:15px}
  #sdRail #tabs button svg{width:22px;height:22px}
@@ -5312,6 +5316,45 @@ body{min-height:100vh;min-height:100dvh}
  #sdRail #sdDock #tabs button{flex:1 0 auto;min-width:52px;padding-inline:3px}
  #sdRail #sdDock #tabs button .tl{max-width:80px}
  body.simple #sdRail #sdDock #tabs button{min-width:0;flex:1 1 0;padding-inline:1px}
+}
+/* Only the action buttons collapse. Their accessible names and tooltips
+   are supplied by sdShell and the Telegram fullscreenChanged handler. */
+#sdRail .sd-logo strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:899.98px){
+ #sdRail{gap:clamp(4px,1.4vw,8px)}
+ #sdRail .sd-logo{margin-right:auto;overflow:hidden}
+ #sdRail .sd-bottom{margin-left:0;flex:none;gap:inherit}
+ #sdRail .sd-nav{flex:none;gap:0;justify-content:center}
+ /* If the webview is still narrow in fullscreen, give labelled actions
+    their own row. Never squeeze the labels back inside 40px buttons. */
+ :root[data-sd-telegram=full] #sdRail{flex-wrap:wrap;container-type:inline-size}
+ :root[data-sd-telegram=full] #sdRail .sd-bottom{display:contents}
+ :root[data-sd-telegram=full] #sdRail .sd-logo{flex:1 0 100%;justify-content:flex-start}
+ :root[data-sd-telegram=full] #sdRail .sd-logo strong{display:block}
+ :root[data-sd-telegram=full] #sdRail .sd-nav{flex:1 1 0;width:auto;height:auto;min-height:52px;padding:5px 2px;gap:4px;flex-direction:column;font-size:12px}
+ :root[data-sd-telegram=full] #sdRail .sd-nav span{display:block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ @container (max-width:389px){
+  :root[data-sd-telegram=full] #sdRail .sd-nav{flex-basis:40%;flex-direction:row;min-height:40px;font-size:11px;padding-inline:5px}
+ }
+ @container (max-width:228px){
+  :root[data-sd-telegram=full] #sdRail .sd-nav{flex-direction:column;padding-inline:2px}
+ }
+ @container (min-width:590px){
+  :root[data-sd-telegram=full] #sdRail .sd-logo{flex:0 1 auto;padding-right:10px}
+ }
+}
+@media(min-width:900px) and (max-width:1099.98px){
+ /* A fullscreen tablet gets a readable sidebar instead of the icon rail. */
+ :root[data-sd-telegram=full]{--sd-rail:168px}
+ :root[data-sd-telegram=full] #sdRail :is(.sd-logo,.sd-nav,#tabs button,.fab){justify-content:flex-start;padding-inline:6px;gap:7px}
+ :root[data-sd-telegram=full] #sdRail :is(.sd-logo strong,.sd-nav span,#tabs .tl,.fab .fl){display:block}
+}
+@media(min-width:1100px){
+ /* A resizable Telegram desktop window may already be wide before expansion. */
+ :root[data-sd-desktop=yes][data-sd-telegram=window]:has(#sdFull:not([hidden])){--sd-rail:76px}
+ :root[data-sd-desktop=yes][data-sd-telegram=window] #sdRail:has(#sdFull:not([hidden])){padding-inline:8px}
+ :root[data-sd-desktop=yes][data-sd-telegram=window] #sdRail:has(#sdFull:not([hidden])) :is(.sd-logo,.sd-nav,#tabs button,.fab){justify-content:center;padding-inline:0}
+ :root[data-sd-desktop=yes][data-sd-telegram=window] #sdRail:has(#sdFull:not([hidden])) :is(.sd-logo strong,.sd-nav span,#tabs .tl,.fab .fl){display:none}
 }
 
 </style>
@@ -11165,9 +11208,9 @@ function applyOps(ops){
 
 /* ================= What's new (shown once after each update) =================
    Every release: bump APP_VER and add an entry on top of CHANGES (ru + en; es/it/fr fall back to en). */
-const APP_VER = 61;
+const APP_VER = 62;
 const CHANGES = [
-  {"v": 61, "name": "8.6.0", "date": "2026-12-26", "quiet": true, "ru": {"add": ["Пять новых тем с анимацией, включая «Рубин». Для новых планеров — «Рубин», у остальных сохраняется свой выбор.", "Настройка размера, формы и расположения карточек. У привычек свои значки и прогресс."], "better": ["Главная подстраивается под телефон, планшет и большое окно Telegram. Расписание, календарь, оплаты и абонементы видны и в пустом планере."]}, "en": {"add": ["Five animated themes, including Ruby. New planners start in Ruby. Existing preferences are preserved.", "Rearrange and resize dashboard cards. Habits have individual icons and progress indicators."], "better": ["Dashboard layout adapts to phones, tablets and wide Telegram windows, including before the first lesson."]}},
+  {"v": 62, "name": "8.6.1", "date": "2026-12-26", "quiet": false, "ru": {"add": ["Пять новых тем с анимацией, включая «Рубин».", "Карточки можно перемещать, менять их размер и форму. У каждой привычки теперь свой значок и индикатор прогресса."], "better": ["Главная подстраивается под телефон, планшет и большое окно Telegram. В компактном окне на панели остаются иконки, а в полноэкранном режиме появляются подписи.", "📱 Готовим «Студиум» к выходу в Google Play, App Store, Huawei AppGallery и RuStore. Приложение также можно будет скачать с сайта «Студиума» в ZIP-архиве."]}, "en": {"add": ["Five new animated themes, including Ruby.", "Move, resize and reshape cards. Each habit now has its own icon and progress indicator."], "better": ["The dashboard adapts to phones, tablets and large Telegram windows. The compact toolbar shows icons, with labels in fullscreen mode.", "📱 We’re preparing to launch Studium on Google Play, the App Store, Huawei AppGallery and RuStore. You’ll also be able to download the app as a ZIP file from the Studium website."]}},
   { v: 60, name: '8.5.8', date: '2026-11-29', fix: true,
     ru: { add: [], better: ['🎟 Форма занятия считает остаток только по абонементам, в которых ещё есть занятия'], removed: [] },
     en: { add: [], better: ['🎟 Lesson booking now counts only packages that still have lessons available'], removed: [] } },
@@ -17222,7 +17265,7 @@ function pvBar(text){
   b.textContent = text;
 }
 async function pvRetry(){ try { await cloudLoad(); location.reload(); } catch (e) { setTimeout(pvRetry, 15000); } }
-/* 8.6.0. The regular entry keeps the bot's normal approval workflow.
+/* 8.6.1. The regular entry keeps the bot's normal approval workflow.
    A beta admission is independent of cached roles, URL parameters and settings. */
 const SD_OWNER_DIGEST = '4f46a9a995bf3d97bc7af2c1ff2bb5b95b9bff1346dff5adff0827ce520d3c95';
 let sdPilotLocked = IS_BETA;
@@ -17235,7 +17278,7 @@ function sdPause(msg, stop) {
   const host = $('app');
   document.body.classList.remove('booting');
   if ($('sdRail')) $('sdRail').hidden = true;
-  host.innerHTML = '<div class="empty" style="max-width:480px;margin:12vh auto 0;padding:24px;line-height:1.55"><b>Студиум · β 8.6.0</b><p role="status">'+esc(msg)+'</p>'+(stop?'<button class="btn" id="sdBack">Закрыть</button>':'')+'</div>';
+  host.innerHTML = '<div class="empty" style="max-width:480px;margin:12vh auto 0;padding:24px;line-height:1.55"><b>Студиум · β 8.6.1</b><p role="status">'+esc(msg)+'</p>'+(stop?'<button class="btn" id="sdBack">Закрыть</button>':'')+'</div>';
   if (stop && $('sdBack')) $('sdBack').onclick = () => { if (tg && inTG) tg.close(); else location.replace(sdBotHome); };
 }
 async function sdPrivateCall(body) {
@@ -17292,19 +17335,19 @@ function sdArchive(r) {
   return text;
 }
 async function sdBackup(r) {
-  const stamp='sd:owner:8.6.0:'+String(tgUser.id);
+  const stamp='sd:owner:8.6.1:'+String(tgUser.id);
   const prior=lsGetK(stamp);
   if(prior) {
     const record=(await bk.all()).find(v=>v.id===prior && v.sdOwner===tgUser.id);
     if(record && record.sdSum && await sdHash(record.data)===record.sdSum) return;
   }
   const text = sdArchive(r), at = Date.now(), sum=await sdHash(text);
-  const rec={id:'upd_sd_'+at+'_'+sum.slice(0,12),kind:'upd',at,ver:60,n:r.state.students.length,l:r.state.lessons.length,data:text,sdOwner:tgUser.id,sdSum:sum};
+  const rec={id:'upd_sd_'+at+'_'+sum.slice(0,12),kind:'upd',at,ver:Number(r.state.settings.seenVer)||60,n:r.state.students.length,l:r.state.lessons.length,data:text,sdOwner:tgUser.id,sdSum:sum};
   await bk.put(rec);
   const read=(await bk.all()).find(v=>v.id===rec.id);
   if (!read || read.data!==text || await sdHash(read.data)!==sum) throw Error('readback');
-  await sdPrivateCall({a:'report',name:'Studium-before-8.6.0-'+today()+'.json',csv:'VOCALBACKUP:'+text,
-    caption:'🛟 До первого входа в бету 8.6.0 · учеников '+rec.n+' · занятий '+rec.l+'. Для возврата открой Настройки → Резервные копии → Восстановить из файла.'});
+  await sdPrivateCall({a:'report',name:'Studium-before-8.6.1-'+today()+'.json',csv:'VOCALBACKUP:'+text,
+    caption:'🛟 До первого входа в бету 8.6.1 · учеников '+rec.n+' · занятий '+rec.l+'. Для возврата открой Настройки → Резервные копии → Восстановить из файла.'});
   return [stamp,rec.id];
 }
 async function sdBeforeBeta() {
