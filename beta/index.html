@@ -17337,8 +17337,9 @@ async function sdFirstCreation(r) {
   try {
     if (localStorage.getItem(LS_KEY)!==null || localStorage.getItem(DIRTY_KEY)!==null) return false;
     const keys = await csCall('getKeys');
-    return Array.isArray(keys) && !keys.length && localStorage.getItem(LS_KEY)===null && localStorage.getItem(DIRTY_KEY)===null;
-  } catch(e) {return false;}
+    if (!Array.isArray(keys) || keys.length || localStorage.getItem(LS_KEY)!==null || localStorage.getItem(DIRTY_KEY)!==null) return null;
+    return true;
+  } catch(e) {return null;}
 }
 async function start(){
   const initial = IS_BETA ? await sdBeforeBeta() : null;
@@ -17372,7 +17373,14 @@ async function start(){
       document.body.classList.remove('booting');
       return;
     }
-    if (!initial && await sdFirstCreation(r)) {
+    const createPlanner = initial ? false : await sdFirstCreation(r);
+    if (createPlanner === null) {
+      document.body.classList.remove('booting');
+      $('app').innerHTML = '<div class="empty" role="alert">'+esc(T.loadErr)+'<p>'+esc(T.loadErrText)+'</p><button class="btn" id="sdRepeat">'+esc(L==='ru'?'Загрузить снова':'Retry')+'</button></div>';
+      $('sdRepeat').onclick=()=>location.reload();
+      return;
+    }
+    if (createPlanner) {
       sdNewDefaults(r.state);
       OB.theme=r.state.settings.theme;
     }
