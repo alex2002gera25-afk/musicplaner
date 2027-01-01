@@ -5358,7 +5358,21 @@ body{min-height:100vh;min-height:100dvh}
 }
 
 </style>
-</head>
+<style>
+a.st-contact29 {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:46px;width:100%;margin:12px auto;box-sizing:border-box;
+  background:var(--card,#fff8f6);border:1px solid var(--line,#e6c6c6);
+  color:var(--link,#781e3b);border-radius:14px;padding:11px 12px;
+  font:650 15px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  text-decoration:none;text-align:center;overflow-wrap:anywhere;white-space:normal;
+}
+a.st-contact29:focus-visible {outline:3px solid currentColor;outline-offset:3px}
+a.st-contact29:hover {text-decoration:underline;text-underline-offset:3px}
+#pilotGate a.st-contact29, #hubBilling a.st-contact29 {
+  background:#f8edee;border-color:#efd9dc;color:#76223c;margin-bottom:0;
+}
+</style></head>
 <body>
 <div id="sdWorkspace"><aside id="sdRail" hidden aria-label="Студиум">
 <button type="button" class="sd-logo" aria-label="Студиум" data-act="tab" data-v="home">
@@ -10054,7 +10068,7 @@ function setTileSub(k){
 function settingsSheet(){
   const fn = () => {
     const X = T.st8;
-    return sheetHead(T.settings) + `
+    return sheetHead(T.settings) + stContact29Link() + `
       <div class="tourcard"><b>${esc(T.tr.botCard[0])}</b><small>${esc(T.tr.botCard[1])}</small>${inTG && botUser ? `<button class="btn soft sm" data-act="openTg" data-v="https://t.me/${esc(botUser)}">💬 ${esc(T.tr.openBot)}</button>` : ''}</div>
       ${safe(subSettingsBtn, '')}
       ${safe(simpleRow, '')}
@@ -11208,8 +11222,9 @@ function applyOps(ops){
 
 /* ================= What's new (shown once after each update) =================
    Every release: bump APP_VER and add an entry on top of CHANGES (ru + en; es/it/fr fall back to en). */
-const APP_VER = 62;
+const APP_VER = 64;
 const CHANGES = [
+  {"v": 64, "name": "8.6.3", "date": "2027-01-01", "quiet": false, "ru": {"add": ["В настройках и справке появилась кнопка «Написать в поддержку»."], "better": ["При проблемах со входом в бету, подпиской или восстановлением можно сразу открыть чат в Telegram. Сообщение отправляете вы сами."]}, "en": {"add": ["Find Contact support in Settings and Help."], "better": ["Open the Telegram chat directly if you encounter an issue with beta access, subscriptions or recovery. You choose what to send."]}},
   {"v": 62, "name": "8.6.1", "date": "2026-12-26", "quiet": false, "ru": {"add": ["Пять новых тем с анимацией, включая «Рубин».", "Карточки можно перемещать, менять их размер и форму. У каждой привычки теперь свой значок и индикатор прогресса."], "better": ["Главная подстраивается под телефон, планшет и большое окно Telegram. В компактном окне на панели остаются иконки, а в полноэкранном режиме появляются подписи.", "📱 Готовим «Студиум» к выходу в Google Play, App Store, Huawei AppGallery и RuStore. Приложение также можно будет скачать с сайта «Студиума» в ZIP-архиве."]}, "en": {"add": ["Five new animated themes, including Ruby.", "Move, resize and reshape cards. Each habit now has its own icon and progress indicator."], "better": ["The dashboard adapts to phones, tablets and large Telegram windows. The compact toolbar shows icons, with labels in fullscreen mode.", "📱 We’re preparing to launch Studium on Google Play, the App Store, Huawei AppGallery and RuStore. You’ll also be able to download the app as a ZIP file from the Studium website."]}},
   { v: 60, name: '8.5.8', date: '2026-11-29', fix: true,
     ru: { add: [], better: ['🎟 Форма занятия считает остаток только по абонементам, в которых ещё есть занятия'], removed: [] },
@@ -14396,13 +14411,37 @@ const HELP_DOC = [
 ];
 const helpPlain = () => HELP_DOC.map(s => `## ${s.ic} ${s.t}\n` + s.p.map(x => '- ' + x).join('\n')).join('\n\n');
 const HX = { q: '', open: '', chat: [], busy: false, err: '' };
+
+function stContact29Link(){
+  const titles = {ru:'Написать в поддержку',en:'Contact support',de:'Support kontaktieren',
+    es:'Contactar con soporte',it:"Contatta l’assistenza",fr:'Contacter l’assistance'};
+  return `<a href="https://t.me/Gera_A_V" data-st-contact target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="st-contact29">${titles[L] || titles.en}</a>`;
+}
+
+document.addEventListener('click', function stContact29Click(event){
+  const a = event.target?.closest?.('a.st-contact29');
+  if (!a || a.getAttribute('href') !== 'https://t.me/Gera_A_V' || event.defaultPrevented ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+      location.protocol === 'file:' || typeof inTG === 'undefined' || !inTG) return;
+  try {
+    const client = window.Telegram?.WebApp;
+    if (typeof client?.openTelegramLink === 'function') {
+      client.openTelegramLink('https://t.me/Gera_A_V');
+    } else if (typeof window.TelegramWebviewProxy?.postEvent === 'function') {
+      window.TelegramWebviewProxy.postEvent('web_app_open_tg_link',JSON.stringify({path_full:'/Gera_A_V'}));
+    } else if (typeof window.external?.notify === 'function') {
+      window.external.notify(JSON.stringify({eventType:'web_app_open_tg_link',eventData:{path_full:'/Gera_A_V'}}));
+    } else return;
+    event.preventDefault();
+  } catch (_) { /* Native href still works if no bridge is available. */ }
+},true);
 function helpSheet(){
   return () => {
     const q = HX.q.trim().toLowerCase();
     const secs = HELP_DOC.filter(s => !q || (s.t + ' ' + s.p.join(' ')).toLowerCase().includes(q));
     const canAsk = inTG && !!state.settings.api;
     const chat = HX.chat.slice(-4).map(m => `<div class="hqa${m.me ? ' me' : ''}">${esc(m.x)}</div>`).join('');
-    return sheetHead('📖 ' + T.hp.title)
+    return sheetHead('📖 ' + T.hp.title) + stContact29Link()
       + (canAsk ? `<div class="hask"><b>🤖 ${esc(T.hp.ask)}</b>${chat}${HX.busy ? `<div class="hqa">…</div>` : ''}${HX.err ? `<div class="hintline" style="color:var(--danger)">${esc(HX.err)}</div>` : ''}
         <div class="muadd"><input id="hp_ask" placeholder="${esc(T.hp.askPh)}" autocomplete="off"${HX.busy ? ' disabled' : ''}><button class="mini ok" data-act="hpAsk"${HX.busy ? ' disabled' : ''}>➤</button></div></div>` : '')
       + `<div class="pair2" style="margin:0 0 10px"><button class="btn soft sm" data-act="trStart">🧭 ${esc(T.tr.btn)}</button><button class="btn ghost sm" data-act="trGuide">📄 ${esc(T.tr.guide)}</button></div>`
@@ -14534,7 +14573,7 @@ const subBanned = () => { const s = subS(); return !!(s && s.banned); };
 function showBanned(){
   $('sdRail').hidden=true; $('sdVisual').media='not all'; safe(fxStop);
   try { closeSheet(true); } catch (e) {}
-  $('app').innerHTML = `<div class="empty" style="margin-top:90px"><div class="big">🚫</div><b>${esc(T.sb.banT)}</b>${esc(T.sb.banX)}</div>`;
+  $('app').innerHTML = `<div class="empty" style="margin-top:90px"><div class="big">🚫</div><b>${esc(T.sb.banT)}</b>${esc(T.sb.banX)}${stContact29Link()}</div>`;
   $('fab').hidden = true; if ($('fab2')) $('fab2').hidden = true; $('tabs').hidden = true;
 }
 const subOn = () => { const s = subS(); return !!(s && s.on); };
@@ -14597,7 +14636,7 @@ function subPlans(){
     + `<div class="card sbplan"><div class="sbhead"><b>🎁 ${esc(T.sb.trialName)} · 0 ₽</b><small>${esc(T.sb.planDesc.free((subS() || {}).trialDays || 3))}</small></div></div>`;
 }
 function subSheet(last){
-  const fn = () => sheetHead(last ? '⏳ ' + T.sb.trialLastT : '💎 ' + T.sb.title) + `<div class="sbnote">${esc(last ? T.sb.trialLastX : subStatus())}</div>` + subTrialBtn() + subCodeForm() + subBuyBtn()
+  const fn = () => sheetHead(last ? '⏳ ' + T.sb.trialLastT : '💎 ' + T.sb.title) + `<div class="sbnote">${esc(last ? T.sb.trialLastX : subStatus())}</div>` + subTrialBtn() + subCodeForm() + subBuyBtn() + stContact29Link()
     + `<div class="hintline">${esc(T.sb.howBuy)}</div><div class="sec"><span>${esc(T.sb.plans)}</span></div>` + subPlans();
   fn.isSub = true; return fn;
 }
@@ -14605,7 +14644,7 @@ function lockSheet(k){
   const ro = k === 'ro', need = k === 'max' || k === 'hb3' ? 'max' : 'pro';
   const title = ro ? T.sb.roTitle : T.sb.lockTitle(planName(need));
   const s = subS() || {}, text = ro ? (s.until ? T.sb.roText(SUB_FREE) : T.sb.roNew(s.trialDays || 3)) : k === 'students' ? T.sb.stuLimit(SUB_FREE) : k === 'hb3' ? T.lf.hb.limitPro(HB_PRO, HB_MAX) : T.sb.lockText(planName(need));
-  const fn = () => sheetHead('🔒 ' + title) + `<div class="sbnote">${esc(text)}</div>` + subTrialBtn() + subCodeForm() + subBuyBtn()
+  const fn = () => sheetHead('🔒 ' + title) + `<div class="sbnote">${esc(text)}</div>` + subTrialBtn() + subCodeForm() + subBuyBtn() + stContact29Link()
     + `<div class="sec"><span>${esc(T.sb.plans)}</span></div>` + subPlans();
   fn.isSub = true; openSheet(fn);
 }
@@ -15133,12 +15172,12 @@ async function dropCheck(){
 }
 function dropSheet(maxN, maxL, n, l, best){
   return () => {
-    const X = T.dl, s = subS ? subS() : null, seller = s && s.seller;
+    const X = T.dl;
     return sheetHead('⚠️ ' + X.title) + `<div class="sbnote" style="text-align:left">${esc(X.text(maxN, maxL, n, l))}</div>
       <div class="sec"><span>🛟 ${esc(X.howT)}</span></div><div class="card bkhow">${X.how.map((x, i) => `<div class="li"><span class="tx"><b>${i + 1}.</b> ${esc(x)}</span></div>`).join('')}</div>
       ${best ? `<button class="btn" data-act="bkRestore" data-id="${esc(best.id)}">↩️ ${esc(X.restoreBest(shortDate(new Date(best.at).toISOString().slice(0, 10)) + ' ' + new Date(best.at).toTimeString().slice(0, 5), best.n, best.l))}</button>` : ''}
       <button class="btn ghost" data-act="backups">🛟 ${esc(X.open)}</button>
-      ${seller ? `<button class="btn ghost" data-act="openTg" data-v="https://t.me/${esc(seller)}">💬 ${esc(X.write(seller))}</button>` : ''}
+      ${stContact29Link()}
       <button class="btn ghost sm" data-act="dropOk" style="margin-top:8px">${esc(X.ok)}</button>`;
   };
 }
@@ -17265,7 +17304,7 @@ function pvBar(text){
   b.textContent = text;
 }
 async function pvRetry(){ try { await cloudLoad(); location.reload(); } catch (e) { setTimeout(pvRetry, 15000); } }
-/* 8.6.1. The regular entry keeps the bot's normal approval workflow.
+/* 8.6.3. The regular entry keeps the bot's normal approval workflow.
    A beta admission is independent of cached roles, URL parameters and settings. */
 const SD_OWNER_DIGEST = '4f46a9a995bf3d97bc7af2c1ff2bb5b95b9bff1346dff5adff0827ce520d3c95';
 let sdPilotLocked = IS_BETA;
@@ -17278,7 +17317,7 @@ function sdPause(msg, stop) {
   const host = $('app');
   document.body.classList.remove('booting');
   if ($('sdRail')) $('sdRail').hidden = true;
-  host.innerHTML = '<div class="empty" style="max-width:480px;margin:12vh auto 0;padding:24px;line-height:1.55"><b>Студиум · β 8.6.1</b><p role="status">'+esc(msg)+'</p>'+(stop?'<button class="btn" id="sdBack">Закрыть</button>':'')+'</div>';
+  host.innerHTML = '<div class="empty" style="max-width:480px;margin:12vh auto 0;padding:24px;line-height:1.55"><b>Студиум · β 8.6.3</b><p role="status">'+esc(msg)+'</p>'+(stop?'<button class="btn" id="sdBack">Закрыть</button>':'')+(stop?stContact29Link():'')+'</div>';
   if (stop && $('sdBack')) $('sdBack').onclick = () => { if (tg && inTG) tg.close(); else location.replace(sdBotHome); };
 }
 async function sdPrivateCall(body) {
@@ -17335,7 +17374,7 @@ function sdArchive(r) {
   return text;
 }
 async function sdBackup(r) {
-  const stamp='sd:owner:8.6.1:'+String(tgUser.id);
+  const stamp='sd:owner:8.6.3:'+String(tgUser.id);
   const prior=lsGetK(stamp);
   if(prior) {
     const record=(await bk.all()).find(v=>v.id===prior && v.sdOwner===tgUser.id);
@@ -17346,8 +17385,8 @@ async function sdBackup(r) {
   await bk.put(rec);
   const read=(await bk.all()).find(v=>v.id===rec.id);
   if (!read || read.data!==text || await sdHash(read.data)!==sum) throw Error('readback');
-  await sdPrivateCall({a:'report',name:'Studium-before-8.6.1-'+today()+'.json',csv:'VOCALBACKUP:'+text,
-    caption:'🛟 До первого входа в бету 8.6.1 · учеников '+rec.n+' · занятий '+rec.l+'. Для возврата открой Настройки → Резервные копии → Восстановить из файла.'});
+  await sdPrivateCall({a:'report',name:'Studium-before-8.6.3-'+today()+'.json',csv:'VOCALBACKUP:'+text,
+    caption:'🛟 До первого входа в бету 8.6.3 · учеников '+rec.n+' · занятий '+rec.l+'. Для возврата открой Настройки → Резервные копии → Восстановить из файла.'});
   return [stamp,rec.id];
 }
 async function sdBeforeBeta() {
